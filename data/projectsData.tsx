@@ -1,5 +1,20 @@
 export const projectsData = [
   {
+    title: "Drive Pro",
+    description: "Sistema de gerenciamento para motorista de aplicativos",
+    link: "https://delivery-profit-frontend.vercel.app/",
+    code: "https://github.com/luixsilva/delivery-profit-frontend",
+    previewVideo: "/videos/drive-pro.mp4",
+    technologies: [
+      "React",
+      "TypeScript",
+      "Django",
+      "DRF",
+      "HttpOnlyCookies",
+      "Python",
+    ],
+  },
+  {
     title: "Cronômetro",
     description: "Cronômetro simples",
     link: "https://cronometro-one-phi.vercel.app/",
