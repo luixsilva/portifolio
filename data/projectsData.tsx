@@ -30,4 +30,12 @@ export const projectsData = [
     previewVideo: "/videos/society-saas.webm",
     technologies: ["Next.js", "TypeScript"],
   },
+  {
+    title: "Adivinhe o Número",
+    description: "Jogo simples de adivinhar o número",
+    link: "https://js-game-seven.vercel.app",
+    code: "https://github.com/luixsilva/JS-game",
+    previewVideo: "",
+    technologies: ["JavaScript", "HTML", "CSS"],
+  },
 ];
