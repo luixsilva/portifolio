@@ -1,121 +1,159 @@
+import {
+  AlertTriangleIcon,
+  ArrowUpRight,
+  Code,
+  GitBranch,
+  Star,
+} from "lucide-react";
+
+import SectionHeading from "@/components/SectionHeading";
+import Reveal from "@/components/ui/reveal";
+import { Button } from "@/components/ui/button";
 import { projectsData } from "@/data/projectsData";
-import { Button } from "./ui/button";
-import Link from "next/link";
-import { AlertTriangleIcon, Code, ExternalLink, Hammer } from "lucide-react";
+import { enrichProjects } from "@/lib/github";
 
-export default function Projects() {
+export default async function Projects() {
+  const projects = await enrichProjects(projectsData);
   return (
-    <div className="flex flex-col gap-4 w-full">
-      <h1 className="text-2xl font-bold">Projetos</h1>
+    <div className="flex flex-col gap-8">
+      <SectionHeading
+        label="projetos"
+        title="Projetos em destaque"
+        description="Alguns dos produtos que desenvolvi — clique para ver a demonstração ou o código-fonte."
+      />
 
-      {projectsData.length ? (
-        <div className="grid grid-cols-2 gap-4">
-          {projectsData.map((item, index) => (
-            <div className="flex flex-col border rounded-md" key={index}>
-              <video
-                loop
-                src={item.previewVideo}
-                autoPlay
-                muted
-                className="full h-full rounded-t-md"
-              />
-
-              <div className="flex flex-col gap-3 p-4">
-                <h2 className="text-lg font-bold">{item.title}</h2>
-                <p className="text-sm ">{item.description}</p>
-                <div className="flex flex-wrap gap-1">
-                  {item.technologies.map((tec, index) => (
-                    <div
-                      key={index}
-                      className="flex border rounded-md px-2 py-1 text-sm"
-                    >
-                      {tec}
+      {projects.length ? (
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+          {projects.map((item, index) => (
+            <Reveal key={item?.title} delay={index * 0.1}>
+              <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-xl hover:shadow-primary/5">
+                <div className="relative aspect-video overflow-hidden bg-muted">
+                  {item.previewVideo ? (
+                    <video
+                      src={item.previewVideo}
+                      autoPlay
+                      loop
+                      muted
+                      playsInline
+                      aria-label={`Preview do projeto ${item.title}`}
+                      className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                  ) : (
+                    <div className="flex size-full items-center justify-center bg-gradient-to-br from-primary/15 to-transparent">
+                      <Code
+                        className="size-10 text-primary/40"
+                        aria-hidden="true"
+                      />
                     </div>
-                  ))}
+                  )}
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-card/60 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
                 </div>
-                <div className="flex gap-2 mt-2">
-                  <Button asChild variant="default" className="gap-2">
-                    <Link href={item.link} target="_blank">
-                      <ExternalLink className="w-4 h-4" />
-                      Ver
-                    </Link>
-                  </Button>
 
-                  <Button variant="outline">
-                    <Code className="w-4 h-4" />
-                    <Link href={item.code} target="_blank">
-                      Código
-                    </Link>
-                  </Button>
+                <div className="flex flex-1 flex-col gap-3 p-5">
+                  <div className="flex items-start justify-between gap-2">
+                    <h3 className="font-display text-xl font-semibold">
+                      {item.title}
+                    </h3>
+                    {item.github?.stars ? (
+                      <span className="flex shrink-0 items-center gap-1 rounded-full border border-border px-2 py-0.5 font-mono text-xs text-muted-foreground">
+                        <Star className="size-3.5" aria-hidden="true" />
+                        {item.github.stars}
+                      </span>
+                    ) : (
+                      <span className="flex size-8 shrink-0 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors group-hover:border-primary/50 group-hover:text-primary">
+                        <ArrowUpRight className="size-4" aria-hidden="true" />
+                      </span>
+                    )}
+                  </div>
+
+                  <p className="text-sm leading-relaxed text-muted-foreground">
+                    {item.github?.description ?? item.description}
+                  </p>
+
+                  <div className="flex flex-wrap gap-1.5">
+                    {item.github?.language && (
+                      <span className="rounded-md border border-primary/30 bg-primary/5 px-2 py-1 font-mono text-xs text-primary">
+                        {item.github.language}
+                      </span>
+                    )}
+                    {(item.github?.topics.length
+                      ? item.github.topics
+                      : item.technologies
+                    )?.map((tec) => (
+                      <span
+                        key={tec}
+                        className="rounded-md border border-border px-2 py-1 font-mono text-xs text-muted-foreground"
+                      >
+                        {tec}
+                      </span>
+                    ))}
+                  </div>
+
+                  {item.github?.forks ? (
+                    <div className="flex items-center gap-1 pt-1 font-mono text-xs text-muted-foreground">
+                      <GitBranch className="size-3.5" aria-hidden="true" />
+                      {item.github.forks}
+                    </div>
+                  ) : null}
+
+                  <div className="mt-auto flex gap-2 pt-3">
+                    {item.link && (
+                      <Button asChild size="sm" className="gap-1.5">
+                        <a
+                          href={item.link}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          Demo
+                          <ArrowUpRight className="size-4" />
+                        </a>
+                      </Button>
+                    )}
+                    <Button
+                      asChild
+                      size="sm"
+                      variant="outline"
+                      className="gap-1.5"
+                    >
+                      <a
+                        href={item.code}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <Code className="size-4" />
+                        Código
+                      </a>
+                    </Button>
+                  </div>
                 </div>
-              </div>
-            </div>
+              </article>
+            </Reveal>
           ))}
         </div>
       ) : (
-        <div className="flex flex-col border-2 border-dashed rounded-xl p-8  space-y-6">
-          <div className="relative">
-            <div className="absolute -top-1 -right-1">
-              <div className="w-6 h-6 rounded-full flex animate-pulse">
-                <AlertTriangleIcon className="w-3 h-3" />
-              </div>
-            </div>
-          </div>
-
-          <div className="space-y-3">
-            <h2 className="text-2xl font-semibold">Projetos em Construção</h2>
-            <p className="mx-auto ">
+        <div className="flex flex-col items-center gap-6 rounded-2xl border-2 border-dashed border-border p-10 text-center">
+          <span className="flex size-12 items-center justify-center rounded-full bg-status/10 text-status">
+            <AlertTriangleIcon className="size-5" aria-hidden="true" />
+          </span>
+          <div className="space-y-2">
+            <h3 className="font-display text-xl font-semibold">
+              Projetos em construção
+            </h3>
+            <p className="mx-auto max-w-md text-sm text-muted-foreground">
               Estou preparando algo especial. Novos projetos estarão disponíveis
               em breve.
             </p>
           </div>
-
-          <div className="pt-4">
-            <div className="inline-flex gap-3 px-5 py-2 rounded-full border">
-              <div className="relative">
-                <div className="w-2 h-2 bg-border rounded-full animate-ping"></div>
-                <div className="w-2 h-2 bg-accent rounded-full absolute top-0 left-0"></div>
-              </div>
-              <span className="text-sm font-medium ">
-                Trabalhando ativamente
-              </span>
-            </div>
-          </div>
-
-          {/* Progress indicator */}
-          <div className="w-full max-w-xs pt-6">
-            <div className="h-1 bg-foreground rounded-full overflow-hidden">
-              <div className="h-full bg-gradient-to-r from-border to-accent rounded-full w-3/4 animate-pulse"></div>
-            </div>
-            <p className="text-xs mt-2">Preparando conteúdo...</p>
-          </div>
-
-          <div className="pt-6 border-t w-full max-w-xs">
-            <p className="text-sm mb-4">Enquanto isso:</p>
-            <div className="flex gap-3  ">
-              <Button asChild variant="outline" size="sm" className="gap-2 ">
-                <Link href="https://github.com/luixsilva" target="_blank">
-                  <Code className="w-4 h-4" />
-                  Explorar GitHub
-                </Link>
-              </Button>
-
-              <Button
-                asChild
-                variant="ghost"
-                size="sm"
-                className="gap-2 text-gray-600"
-              >
-                <Link
-                  href="https://www.linkedin.com/in/luiz-felipe-silva-59999a271/"
-                  target="_blank"
-                >
-                  <ExternalLink className="w-4 h-4" />
-                  LinkedIn
-                </Link>
-              </Button>
-            </div>
-          </div>
+          <Button asChild variant="outline" size="sm" className="gap-2">
+            <a
+              href="https://github.com/luixsilva"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Code className="size-4" />
+              Explorar GitHub
+            </a>
+          </Button>
         </div>
       )}
     </div>

@@ -37,7 +37,8 @@ export const Meteors = ({
         Math.floor(Math.random() * (maxDuration - minDuration) + minDuration) +
         "s",
     }));
-    setMeteorStyles(styles);
+    const id = requestAnimationFrame(() => setMeteorStyles(styles));
+    return () => cancelAnimationFrame(id);
   }, [number, minDelay, maxDelay, minDuration, maxDuration, angle]);
 
   return (

@@ -22,4 +22,12 @@ export const projectsData = [
     previewVideo: "/videos/cronometro.mp4",
     technologies: ["Next.js", "TypeScript"],
   },
+  {
+    title: "Society SaaS",
+    description: "Sistema de gerenciamento para quadras",
+    link: "https://society-saas-project.vercel.app",
+    code: "https://github.com/luixsilva/society-saas-project",
+    previewVideo: "/videos/society-saas.webm",
+    technologies: ["Next.js", "TypeScript"],
+  },
 ];

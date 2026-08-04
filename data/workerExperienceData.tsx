@@ -4,14 +4,15 @@ export const workerExperienceData = [
     endDate: "Dezembro 2025",
     companyName: "Flai Informática e Administração",
     jobTitle: "Desenvolvedor Full Stack",
-    description: `
-            Desenvolvedor Full Stack com mais de 2 anos de experiência no
-            desenvolvimento de aplicações web e mobile, atuando em todo o ciclo
-            de criação de sistemas. Experiência com React, React Native, Next.js
-            no front-end e Node.js e Python no back-end, incluindo criação de
-            APIs, integrações, automações e soluções offline-first. Vivência em
-            projetos reais com contato direto com clientes, foco em eficiência,
-            boas práticas e entrega de soluções robustas.
-    `,
+    period: "2 anos",
+    description:
+      "Atuação em todo o ciclo de vida de sistemas web e mobile, do levantamento de requisitos à entrega, com contato direto com clientes e foco em eficiência e boas práticas.",
+    highlights: [
+      "Desenvolvimento de aplicações web com React, Next.js e TypeScript.",
+      "Aplicativos mobile em React Native e Expo com soluções offline-first.",
+      "Criação de APIs com Node.js e Python (Django/DRF), integrações e automações.",
+      "Autenticação segura com HttpOnly Cookies e persistência com PostgreSQL e Prisma.",
+    ],
+    stack: ["React", "Next.js", "React Native", "Node.js", "Django", "PostgreSQL"],
   },
 ];

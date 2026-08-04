@@ -4,12 +4,13 @@ export const educationData = [
     endDate: "Dezembro 2020",
     educationTitle: "Técnico em Mecatrônica",
     instituition: "Etec Rubens de Faria e Souza",
+    type: "Técnico",
   },
-
   {
     startDate: "Fevereiro 2025",
-    endDate: "Junho 2024",
+    endDate: "Cursando",
     educationTitle: "Análise e Desenvolvimento de Sistemas",
     instituition: "UniFacens",
+    type: "Superior",
   },
 ];
