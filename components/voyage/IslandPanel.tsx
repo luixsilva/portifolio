@@ -20,15 +20,13 @@ export default function IslandPanel({ label, onClose, children }: Props) {
       data-testid="painel"
       aria-label={label}
       onClick={(event) => event.stopPropagation()}
-      className="absolute inset-x-0 bottom-0 z-20 max-h-3/4 cursor-auto touch-auto overflow-y-auto overscroll-contain border-t-[3px] border-ink bg-paper px-[18px] pt-14 pb-6 outline-none md:left-auto md:top-0 md:max-h-none md:w-[min(480px,42%)] md:border-t-0 md:border-l-[3px] md:px-8 md:pt-16 md:pb-8"
+      className="absolute inset-x-0 bottom-0 z-20 max-h-3/4 cursor-auto touch-auto overflow-y-auto overscroll-contain border-t-[3px] border-ink bg-paper px-[18px] pb-6 outline-none md:left-auto md:top-0 md:max-h-none md:w-[min(480px,42%)] md:border-t-0 md:border-l-[3px] md:px-8 md:pb-8"
     >
-      <button
-        type="button"
-        onClick={onClose}
-        className="link absolute top-2.5 right-3.5 min-h-11 font-semibold"
-      >
-        Voltar ao mar
-      </button>
+      <div className="sticky top-0 z-10 mb-1 flex justify-end bg-paper py-1.5">
+        <button type="button" onClick={onClose} className="link min-h-11 font-semibold">
+          Voltar ao mar
+        </button>
+      </div>
       {children}
     </aside>
   );

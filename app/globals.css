@@ -72,6 +72,11 @@
     outline: 3px solid var(--action);
     outline-offset: 3px;
   }
+  /* Sobre o mar, a cor de ação não contrasta o bastante. */
+  [data-testid="mapa"]:focus-visible,
+  [data-testid="mapa"] :focus-visible {
+    outline-color: var(--ink);
+  }
 }
 
 @layer components {

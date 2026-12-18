@@ -32,6 +32,7 @@ const KEYS: Record<string, "up" | "down" | "left" | "right"> = {
   ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right",
   w: "up", s: "down", a: "left", d: "right",
 };
+const keyOf = ({ key }: KeyboardEvent) => KEYS[key.length === 1 ? key.toLowerCase() : key];
 
 type Elements = {
   map: RefObject<HTMLElement | null>;
@@ -49,6 +50,10 @@ const createWorld = () => ({
   target: null as Vec | null,
   destination: null as IslandId | null,
   reached: null as IslandId | null,
+  /** Ilha cujo conteúdo já foi aberto antes da chegada: aportar nela não abre de novo. */
+  opened: null as IslandId | null,
+  /** Ilha com foco do teclado: a câmera a mostra enquanto o barco não parte. */
+  focused: null as IslandId | null,
   keys: new Set<string>(),
   open: null as IslandId | null,
   visited: new Set<IslandId>(),
@@ -96,6 +101,8 @@ export function useVoyage(elements: Elements) {
     const w = getWorld();
     const { dock } = islands.find((island) => island.id === id)!;
     w.opener = buttons.current[id] ?? null;
+    w.focused = null;
+    w.opened = openNow ? id : null;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
       jump(dock);
       show(id);
@@ -123,6 +130,8 @@ export function useVoyage(elements: Elements) {
     if (island) return sailTo(island);
     hide();
     w.destination = null;
+    w.opened = null;
+    w.focused = null;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) jump(target);
     else w.target = target;
   }, [getWorld, hide, jump, map, sailTo]);
@@ -173,6 +182,8 @@ export function useVoyage(elements: Elements) {
         w.target = null;
         w.destination = null;
         w.opener = null;
+        w.opened = null;
+        w.focused = null;
       }
       const throttle = push > 0 ? 1 : push < 0 ? -0.45 : turn ? 0.35 : 0;
       const slow = timeScaleAt(w.boat.pos);
@@ -194,7 +205,10 @@ export function useVoyage(elements: Elements) {
       }
       // Pilotando ou parando perto de uma ilha, o conteúdo dela se abre uma vez por visita ao cais.
       const reach = islandInReach(w.boat.pos);
-      if (!reach) w.reached = null;
+      if (!reach) {
+        w.reached = null;
+        if (w.open && steering) hide();
+      } else if (arrived && reach === w.opened) w.reached = reach;
       else if (!w.target && reach !== w.reached && !w.open && (steering || arrived)) show(reach);
 
       const ball = stepBall(w.ball, w.boat, dt);
@@ -221,7 +235,8 @@ export function useVoyage(elements: Elements) {
       const small = view.width < SMALL;
       const width = view.width - (w.open && !small ? Math.min(PANEL_WIDTH, view.width * 0.42) : 0);
       const height = view.height * (w.open && small ? 0.25 : 1);
-      const goalCamera = cameraFor(w.boat.pos, { width: width / w.scale, height: height / w.scale });
+      const subject = islands.find(({ id }) => id === w.focused) ?? w.boat;
+      const goalCamera = cameraFor(subject.pos, { width: width / w.scale, height: height / w.scale });
       if (!w.camera || reduced.matches) w.camera = goalCamera;
       else
         w.camera = {
@@ -301,13 +316,27 @@ export function useVoyage(elements: Elements) {
 
     const release = () => w.keys.clear();
     const onKeyDown = (event: KeyboardEvent) => {
-      const key = KEYS[event.key];
-      if (!key || event.target !== element || event.ctrlKey || event.metaKey || event.altKey) return;
+      const key = keyOf(event);
+      const inPanel = (event.target as Element).closest("[data-testid=painel]");
+      if (!key || inPanel || event.ctrlKey || event.metaKey || event.altKey) return;
       event.preventDefault();
       w.keys.add(key);
-      if (w.open) hide();
+      // A repetição de uma tecla já pressionada não fecha o painel que acabou de abrir.
+      if (w.open && !event.repeat) hide();
     };
-    const onKeyUp = (event: KeyboardEvent) => w.keys.delete(KEYS[event.key]);
+    const onKeyUp = (event: KeyboardEvent) => w.keys.delete(keyOf(event));
+    const onFocusIn = (event: FocusEvent) => {
+      const button = event.target as HTMLElement;
+      w.focused = button.matches(":focus-visible")
+        ? (islands.find(({ id }) => buttons.current[id] === button)?.id ?? null)
+        : null;
+    };
+    const onFocusOut = () => {
+      w.focused = null;
+      release();
+    };
+    // Focar uma ilha fora da tela faz o navegador rolar o mapa por dentro; quem se move é a câmera.
+    const onScroll = () => element.scrollTo(0, 0);
 
     const sizes = new ResizeObserver(resize);
     const visibility = new IntersectionObserver(([entry]) => {
@@ -321,7 +350,9 @@ export function useVoyage(elements: Elements) {
     visibility.observe(element);
     theme.observe(document.documentElement, { attributeFilter: ["data-theme"] });
     element.addEventListener("keydown", onKeyDown);
-    element.addEventListener("blur", release);
+    element.addEventListener("focusin", onFocusIn);
+    element.addEventListener("focusout", onFocusOut);
+    element.addEventListener("scroll", onScroll);
     window.addEventListener("keyup", onKeyUp);
     window.addEventListener("blur", release);
     // Com a aba oculta, o navegador suspende requestAnimationFrame.
@@ -333,7 +364,9 @@ export function useVoyage(elements: Elements) {
       visibility.disconnect();
       theme.disconnect();
       element.removeEventListener("keydown", onKeyDown);
-      element.removeEventListener("blur", release);
+      element.removeEventListener("focusin", onFocusIn);
+      element.removeEventListener("focusout", onFocusOut);
+      element.removeEventListener("scroll", onScroll);
       window.removeEventListener("keyup", onKeyUp);
       window.removeEventListener("blur", release);
     };

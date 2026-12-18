@@ -149,3 +149,87 @@ test("clicar no mar fecha o painel", async ({ page, isMobile }) => {
   await clickSea(page, x - 60, y + 60);
   await expect(panel(page)).toBeHidden();
 });
+
+test("o foco sobre o mar usa a cor de texto, que contrasta com a água", async ({ page }) => {
+  await openMap(page);
+  await island(page, "Escalados").focus();
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Tab");
+  await expect(island(page, "Escalados")).toHaveCSS("outline-color", "rgb(6, 43, 64)");
+});
+
+test.describe("revisão", () => {
+  test("segurar a seta não fecha o painel que acabou de abrir", async ({ page }) => {
+    await openMap(page);
+    await map(page).focus();
+    await page.keyboard.down("ArrowUp");
+    await expect(async () => {
+      await page.keyboard.down("ArrowUp"); // repetição automática do teclado
+      await expect(panel(page)).toBeVisible({ timeout: 20 });
+    }).toPass({ timeout: 10_000, intervals: [30] });
+    for (let i = 0; i < 10; i++) {
+      await page.keyboard.down("ArrowUp");
+      await page.waitForTimeout(30);
+    }
+    await expect(panel(page)).toBeVisible();
+    await page.keyboard.up("ArrowUp");
+  });
+
+  test("focar uma ilha distante traz a câmera sem deslocar o mapa", async ({ page }) => {
+    await openMap(page);
+    await island(page, "Society SaaS").focus();
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Shift+Tab");
+    await expect(island(page, "Society SaaS")).toBeInViewport({ ratio: 0.9 });
+    expect(await map(page).evaluate((element) => [element.scrollLeft, element.scrollTop])).toEqual([0, 0]);
+    await page.keyboard.press("Enter");
+    const box = (await panel(page).boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+  });
+
+  test("painel fechado antes da chegada não reabre sozinho", async ({ page }) => {
+    await openMap(page);
+    await island(page, "Escalados").focus();
+    await page.keyboard.press("Enter");
+    await expect(panel(page)).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect.poll(async () => (await boat(page)).x, { timeout: 10_000 }).toBeGreaterThan(1200);
+    await page.waitForTimeout(800);
+    await expect(panel(page)).toBeHidden();
+  });
+
+  test("depois de fechar uma ilha, as setas e o WASD continuam pilotando", async ({ page }) => {
+    await openMap(page);
+    await island(page, "Escalados").focus();
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(4500);
+    const before = await boat(page);
+    await page.keyboard.down("W"); // com Caps Lock
+    await page.waitForTimeout(700);
+    const { x, y } = await boat(page);
+    expect(Math.hypot(x - before.x, y - before.y)).toBeGreaterThan(25);
+    await page.keyboard.up("w"); // solto sem Caps Lock
+    await page.waitForTimeout(3000);
+    const stopped = await boat(page);
+    await page.waitForTimeout(400);
+    const after = await boat(page);
+    expect(Math.hypot(after.x - stopped.x, after.y - stopped.y)).toBeLessThan(3);
+  });
+
+  test("fechar as instruções com Esc também entrega o leme", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("dialog", { name: "Pegue o leme" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(map(page)).toBeFocused();
+  });
+
+  test("o botão de voltar continua visível ao rolar o painel, e a pinça funciona", async ({ page }) => {
+    await openMap(page);
+    await expect(map(page)).toHaveCSS("touch-action", "pan-y pinch-zoom");
+    await island(page, "Trajetória").focus();
+    await page.keyboard.press("Enter");
+    await panel(page).evaluate((element) => element.scrollTo(0, element.scrollHeight));
+    await expect(page.getByRole("button", { name: "Voltar ao mar" })).toBeInViewport();
+  });
+});

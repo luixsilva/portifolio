@@ -1,6 +1,6 @@
 "use client";
 
-import { type RefObject, useEffect } from "react";
+import { type RefObject, useEffect, useRef } from "react";
 
 const SEEN = "carta:instrucoes";
 
@@ -53,16 +53,20 @@ export default function IntroDialog({ dialog, onStart }: Props) {
     if (!alreadySeen() && !dialog.current?.open) dialog.current?.showModal();
   }, [dialog]);
 
-  const start = () => {
-    dialog.current?.close();
-    onStart();
+  const reading = useRef(false);
+  const start = () => dialog.current?.close();
+  // Fechar por qualquer caminho entrega o leme, menos para quem foi ler o texto.
+  const closed = () => {
+    remember();
+    if (!reading.current) onStart();
+    reading.current = false;
   };
 
   return (
     <dialog
       ref={dialog}
       aria-labelledby="instrucoes"
-      onClose={remember}
+      onClose={closed}
       onClick={(event) => event.target === event.currentTarget && start()}
       className="m-auto max-h-[calc(100svh-24px)] w-[min(620px,calc(100vw-24px))] overflow-auto rounded-[28px] bg-paper text-ink backdrop:bg-[rgb(4_40_60/.5)]"
     >
@@ -126,7 +130,10 @@ export default function IntroDialog({ dialog, onStart }: Props) {
           </button>
           <a
             href="#texto"
-            onClick={() => dialog.current?.close()}
+            onClick={() => {
+              reading.current = true;
+              dialog.current?.close();
+            }}
             className="link inline-flex min-h-11 items-center font-semibold"
           >
             Prefiro o currículo em texto

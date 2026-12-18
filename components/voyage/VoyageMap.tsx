@@ -31,7 +31,7 @@ export default function VoyageMap({ panels }: { panels: Record<IslandId, ReactNo
         tabIndex={0}
         aria-label="Carta de navegação. Use as setas para pilotar ou Tab para escolher uma ilha."
         onClick={(event) => sailToPoint(event.clientX, event.clientY)}
-        className="relative h-svh min-h-[560px] cursor-crosshair touch-pan-y overflow-hidden bg-sea -outline-offset-4"
+        className="relative h-svh min-h-[560px] cursor-crosshair touch-pan-y touch-pinch-zoom overflow-hidden bg-sea -outline-offset-4"
       >
         <canvas ref={canvas} aria-hidden="true" className="absolute inset-0 block size-full" />
 
@@ -48,7 +48,7 @@ export default function VoyageMap({ panels }: { panels: Record<IslandId, ReactNo
               sailTo(id, event.detail === 0);
             }}
             style={{ visibility: "hidden" }}
-            className="group absolute top-0 left-0 touch-pan-y rounded-full"
+            className="group absolute top-0 left-0 touch-pan-y touch-pinch-zoom rounded-full"
           >
             <span className="land absolute bottom-full left-1/2 -translate-x-1/2 -translate-y-1 rounded-[14px] bg-paper px-2 text-[15px] leading-snug whitespace-nowrap group-hover:bg-ink group-hover:text-paper group-data-[discovered=false]:font-medium group-data-[discovered=false]:italic group-data-[discovered=false]:[font-stretch:100%] md:text-[17px]">
               {name}

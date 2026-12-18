@@ -59,3 +59,10 @@ test("nada passa da largura da tela", async ({ page }) => {
   );
   expect(overflow).toBeLessThanOrEqual(0);
 });
+
+test("a página tem imagem e descrição para compartilhar", async ({ page, request }) => {
+  await page.goto("/");
+  const image = await page.locator('meta[property="og:image"]').getAttribute("content");
+  const response = await request.get(new URL(image!).pathname);
+  expect(response.headers()["content-type"]).toBe("image/png");
+});
