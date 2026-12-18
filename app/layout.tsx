@@ -1,55 +1,34 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
-import "./globals.css";
+import { Archivo } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 
-const inter = Inter({
-  variable: "--font-sans",
-  subsets: ["latin"],
-});
+import "./globals.css";
 
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-display",
+const archivo = Archivo({
+  variable: "--font-archivo",
   subsets: ["latin"],
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-mono",
-  subsets: ["latin"],
+  style: ["normal", "italic"],
+  axes: ["wdth"],
 });
 
 export const metadata: Metadata = {
-  title: "Luiz Silva · Full Stack Developer",
+  title: "Luiz Silva, desenvolvedor full stack",
   description:
-    "Portfólio de Luiz Silva — desenvolvedor full stack com foco em React, React Native, Node.js, NestJS e experiência do usuário.",
-  icons: {
-    icon: "/favicon.ico",
-  },
+    "Sistemas web e mobile, da conversa com o cliente até o ar. Explore os projetos em uma carta de navegação.",
 };
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fafaff" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b0c14" },
+    { media: "(prefers-color-scheme: light)", color: "#22b8c6" },
+    { media: "(prefers-color-scheme: dark)", color: "#07364f" },
   ],
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="pt-BR" suppressHydrationWarning>
-      <body
-        className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} antialiased`}
-      >
-        <ThemeProvider
-          attribute="data-theme"
-          themes={["dark", "light"]}
-          defaultTheme="dark"
-          enableSystem={false}
-        >
+      <body className={archivo.variable}>
+        <ThemeProvider attribute="data-theme" defaultTheme="system" enableSystem>
           {children}
         </ThemeProvider>
       </body>
