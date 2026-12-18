@@ -71,18 +71,16 @@ async function fetchRepo(
 export async function enrichProjects<T extends { code?: string }>(
   projects: T[],
 ): Promise<(T & { github?: EnrichedProject })[]> {
-  const results = await Promise.allSettled(
+  return Promise.all(
     projects.map(async (project) => {
       const parsed = parseGithubRepo(project.code);
-      if (!parsed) return { project, github: undefined };
-      const github = await fetchRepo(parsed.owner, parsed.repo);
-      return { project, github };
+      if (!parsed) return project;
+      try {
+        return { ...project, github: await fetchRepo(parsed.owner, parsed.repo) };
+      } catch {
+        // O GitHub só complementa: sem ele, valem os dados locais.
+        return project;
+      }
     }),
-  );
-
-  return results.map((result) =>
-    result.status === "fulfilled"
-      ? { ...result.value.project, github: result.value.github ?? undefined }
-      : { ...(result as unknown as { project: T }).project },
   );
 }
