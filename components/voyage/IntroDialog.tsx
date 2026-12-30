@@ -74,7 +74,7 @@ export default function IntroDialog({ dialog, onStart }: Props) {
         <h2 id="instrucoes" className="mb-2 text-[clamp(28px,5vw,42px)]">
           Pegue o leme
         </h2>
-        <p>Este portfólio é um mapa. Cada ilha guarda um projeto ou uma parte da minha história.</p>
+        <p>Este portfólio é um mapa. Cada ilha guarda um projeto ou uma parte da minha história, e no fim da Grand Line há um tesouro.</p>
         <ul className="my-6 grid gap-[18px]">
           <Step
             title="Escolha um destino"

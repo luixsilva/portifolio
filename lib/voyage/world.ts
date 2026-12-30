@@ -15,6 +15,14 @@ export const WORLD = { width: 2400, height: 1500 };
 export const START: Vec = { x: 900, y: 800 };
 export const GOAL = { pos: { x: 1672, y: 430 }, width: 30, height: 72 };
 
+/** Metade da largura do barco: distância mínima entre o centro dele e a terra. */
+export const SHORE = 22;
+
+/** Continente que corta o mapa de norte a sul. Só se atravessa pela Reverse Mountain. */
+export const RED_LINE = { x: 1020, halfWidth: 40, gate: { y: 770, half: 62 } };
+/** Rota que dá a volta no mundo e cruza a Red Line na passagem. */
+export const GRAND_LINE = { y: RED_LINE.gate.y, half: 105 };
+
 const EDGE = 40;
 const CAMERA_MARGIN = 90;
 const FIRST_YEAR = 2018;
@@ -39,6 +47,7 @@ export const islands: Island[] = [
   island("experiencia", "Experiência", 500, 1070, 115),
   island("trajetoria", "Trajetória", 2160, 1260, 105),
   island("contato", "Contato", 400, 290, 95),
+  island("tesouro", "Laugh Tale", 2230, 770, 60),
 ];
 
 const journeyIsland = islands.find(({ id }) => id === "trajetoria")!;
@@ -48,9 +57,13 @@ const shoreDistance = (pos: Vec, { pos: center, radius }: Island) =>
 export function resolveTarget(point: Vec): { target: Vec; island: IslandId | null } {
   const hit = islands.find((item) => shoreDistance(point, item) <= 0);
   if (hit) return { target: hit.dock, island: hit.id };
+  const side = point.x < RED_LINE.x ? -1 : 1;
+  const water = RED_LINE.halfWidth + SHORE + 12;
+  const x =
+    Math.abs(point.x - RED_LINE.x) < water ? RED_LINE.x + side * water : point.x;
   return {
     target: {
-      x: clamp(point.x, EDGE, WORLD.width - EDGE),
+      x: clamp(x, EDGE, WORLD.width - EDGE),
       y: clamp(point.y, EDGE, WORLD.height - EDGE),
     },
     island: null,
@@ -74,9 +87,11 @@ export function yearAt(pos: Vec, currentYear: number): number | null {
   return Math.round(FIRST_YEAR + progress * (currentYear - FIRST_YEAR));
 }
 
+/** A não visitada mais próxima; o tesouro fica para o fim. */
 export function nextUnvisited(pos: Vec, visited: ReadonlySet<IslandId>): Island | null {
-  return islands
-    .filter(({ id }) => !visited.has(id))
+  const remaining = islands.filter(({ id }) => !visited.has(id));
+  const others = remaining.filter(({ id }) => id !== "tesouro");
+  return (others.length ? others : remaining)
     .reduce<Island | null>(
       (best, item) =>
         !best || distance(pos, item.pos) < distance(pos, best.pos) ? item : best,

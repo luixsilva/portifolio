@@ -18,7 +18,7 @@ npm run dev
 | Caminho | O que tem |
 | --- | --- |
 | `data/portfolio.ts` | Todo o conteúdo: projetos, experiência, trajetória, tecnologias e contatos |
-| `lib/voyage/` | Posição das ilhas e física do barco e da bola |
+| `lib/voyage/` | Ilhas, Red Line, Grand Line e física do barco e da bola |
 | `components/voyage/` | Mapa, desenho no canvas, painel, bússola e instruções |
 | `components/content/` | Conteúdo mostrado nas ilhas e na página |
 

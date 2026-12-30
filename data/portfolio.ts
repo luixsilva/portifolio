@@ -5,7 +5,8 @@ export type IslandId =
   | "estudos"
   | "experiencia"
   | "trajetoria"
-  | "contato";
+  | "contato"
+  | "tesouro";
 
 export type Project = {
   id: string;

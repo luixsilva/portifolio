@@ -88,6 +88,13 @@ test("fora do mapa, as setas rolam a página", async ({ page }) => {
   expect(await boat(page)).toEqual(before);
 });
 
+test("o barco cruza a Red Line e chega ao tesouro", async ({ page }) => {
+  await openMap(page);
+  await island(page, "Laugh Tale").evaluate((button: HTMLElement) => button.click());
+  await expect(panel(page).getByRole("heading", { name: "Você achou o tesouro" })).toBeVisible();
+  await expect.poll(async () => (await boat(page)).x, { timeout: 15_000 }).toBeGreaterThan(2150);
+});
+
 test("no celular, arrastar rola a página e não muda o rumo", async ({ page, isMobile }) => {
   test.skip(!isMobile, "gesto de toque");
   await openMap(page);
@@ -124,7 +131,7 @@ test("girar a tela mantém o barco visível", async ({ page }) => {
 test.describe("movimento reduzido", () => {
   test.use({ contextOptions: { reducedMotion: "reduce" } });
 
-  test("o barco vai direto e a bússola percorre as sete ilhas", async ({ page }) => {
+  test("o barco vai direto e a bússola percorre as sete ilhas e termina no tesouro", async ({ page }) => {
     await openMap(page);
     const compass = page.getByRole("button", { name: /^Próxima ilha/ });
     const seen = new Set<string>();
@@ -135,6 +142,14 @@ test.describe("movimento reduzido", () => {
       await page.getByRole("button", { name: "Voltar ao mar" }).click();
     }
     expect([...seen].sort()).toEqual([...NAMES].sort());
+    await expect(compass).toContainText("Laugh Tale");
+    await compass.click();
+    await expect(panel(page).getByRole("heading", { name: "Você achou o tesouro" })).toBeVisible();
+    await expect(panel(page).getByRole("link", { name: "Contar que achei" })).toHaveAttribute(
+      "href",
+      `mailto:felipeluiz75@outlook.com?subject=${encodeURIComponent("Achei o tesouro")}`,
+    );
+    await page.getByRole("button", { name: "Voltar ao mar" }).click();
     await expect(compass).toContainText("Contato");
   });
 });

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   GOAL,
+  RED_LINE,
   START,
   WORLD,
   cameraFor,
@@ -18,8 +19,8 @@ import {
 const byId = (id: string) => islands.find((island) => island.id === id)!;
 
 describe("ilhas", () => {
-  it("são sete, sem sobreposição", () => {
-    expect(islands).toHaveLength(7);
+  it("são sete e a do tesouro, sem sobreposição", () => {
+    expect(islands).toHaveLength(8);
     for (const a of islands)
       for (const b of islands)
         if (a !== b) expect(distance(a.pos, b.pos)).toBeGreaterThan(a.radius + b.radius);
@@ -70,6 +71,22 @@ it("a bússola aponta para a não visitada mais próxima e termina em null", () 
   expect(nextUnvisited(START, new Set())?.id).toBe("escalados");
   expect(nextUnvisited(START, new Set(["escalados"]))?.id).not.toBe("escalados");
   expect(nextUnvisited(START, new Set(islands.map((i) => i.id)))).toBeNull();
+});
+
+it("o tesouro só entra na bússola depois das outras sete, mesmo estando mais perto", () => {
+  const treasure = byId("tesouro");
+  const others = islands.filter(({ id }) => id !== "tesouro").map(({ id }) => id);
+  expect(nextUnvisited(treasure.dock, new Set(others.slice(1)))?.id).toBe(others[0]);
+  expect(nextUnvisited(START, new Set(others))?.id).toBe("tesouro");
+});
+
+it("clicar na Red Line leva para a água do lado mais próximo", () => {
+  const { x, halfWidth } = RED_LINE;
+  const west = resolveTarget({ x: x - 5, y: 300 }).target;
+  const east = resolveTarget({ x: x + 5, y: 300 }).target;
+  expect(west.x).toBeLessThan(x - halfWidth - 22);
+  expect(east.x).toBeGreaterThan(x + halfWidth + 22);
+  expect(west.y).toBe(300);
 });
 
 it.each([

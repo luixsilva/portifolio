@@ -1,6 +1,7 @@
 import { ExperienceDetails, JourneyDetails } from "@/components/content/CareerDetails";
 import ContactDetails from "@/components/content/ContactDetails";
 import { ProjectDetails, StudyProjects } from "@/components/content/ProjectDetails";
+import TreasureDetails from "@/components/content/TreasureDetails";
 import TextVersion from "@/components/TextVersion";
 import VoyageMap from "@/components/voyage/VoyageMap";
 import { projects as localProjects } from "@/data/portfolio";
@@ -23,6 +24,7 @@ export default async function Home() {
           experiencia: <ExperienceDetails />,
           trajetoria: <JourneyDetails />,
           contato: <ContactDetails />,
+          tesouro: <TreasureDetails />,
         }}
       />
       <TextVersion projects={projects} />
