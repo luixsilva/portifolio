@@ -8,13 +8,13 @@ test("a primeira tela diz quem é e oferece as sete ilhas", async ({ page }) => 
   await openMap(page);
   await expect(page.getByRole("heading", { level: 1, name: "Luiz Silva" })).toBeVisible();
   for (const name of NAMES) await expect(island(page, name)).toBeAttached();
-  await page.getByRole("link", { name: /^Currículo/ }).click();
-  await expect(page.locator("#texto")).toBeInViewport();
+  await page.getByRole("link", { name: "Ver o site" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Desenvolvedor full stack" })).toBeVisible();
 });
 
 test.describe("instruções", () => {
   test("aparecem só na primeira visita e Zarpar entrega o leme", async ({ page, isMobile }) => {
-    await page.goto("/");
+    await page.goto("/mapa");
     const intro = page.getByRole("dialog", { name: "Pegue o leme" });
     await expect(intro).toBeVisible();
     await expect(intro.getByText("Ou pilote você mesmo")).toBeVisible({ visible: !isMobile });
@@ -31,11 +31,13 @@ test.describe("instruções", () => {
     await expect(intro).toBeVisible();
   });
 
-  test("levam ao currículo em texto", async ({ page }) => {
-    await page.goto("/");
-    await page.getByRole("link", { name: "Prefiro o currículo em texto" }).click();
+  test("levam ao site e não voltam a aparecer", async ({ page }) => {
+    await page.goto("/mapa");
+    await page.getByRole("link", { name: "Prefiro ver o site" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Desenvolvedor full stack" })).toBeVisible();
+    await page.goto("/mapa");
+    await page.waitForSelector("[data-testid=mapa][data-boat]");
     await expect(page.getByRole("dialog", { name: "Pegue o leme" })).toBeHidden();
-    await expect(page.locator("#texto")).toBeInViewport();
   });
 
   test("funcionam sem localStorage", async ({ page }) => {
@@ -45,7 +47,7 @@ test.describe("instruções", () => {
       Storage.prototype.getItem = () => { throw new Error("bloqueado"); };
       Storage.prototype.setItem = () => { throw new Error("bloqueado"); };
     });
-    await page.goto("/");
+    await page.goto("/mapa");
     await page.getByRole("button", { name: "Zarpar" }).click();
     await expect(page.getByRole("dialog", { name: "Pegue o leme" })).toBeHidden();
     expect(errors).toEqual([]);
@@ -78,16 +80,6 @@ test("pilotar com as setas até uma ilha abre o conteúdo dela", async ({ page }
   await page.keyboard.up("ArrowUp");
 });
 
-test("fora do mapa, as setas rolam a página", async ({ page }) => {
-  await openMap(page);
-  const before = await boat(page);
-  await page.locator("#texto").getByRole("button", { name: "Letra" }).focus();
-  const top = await page.evaluate(() => window.scrollY);
-  await page.keyboard.press("ArrowDown");
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(top);
-  expect(await boat(page)).toEqual(before);
-});
-
 test("o barco cruza a Red Line e chega ao tesouro", async ({ page }) => {
   await openMap(page);
   await island(page, "Laugh Tale").evaluate((button: HTMLElement) => button.click());
@@ -95,7 +87,7 @@ test("o barco cruza a Red Line e chega ao tesouro", async ({ page }) => {
   await expect.poll(async () => (await boat(page)).x, { timeout: 15_000 }).toBeGreaterThan(2150);
 });
 
-test("no celular, arrastar rola a página e não muda o rumo", async ({ page, isMobile }) => {
+test("no celular, arrastar não muda o rumo e tocar muda", async ({ page, isMobile }) => {
   test.skip(!isMobile, "gesto de toque");
   await openMap(page);
   const before = await boat(page);
@@ -106,7 +98,6 @@ test("no celular, arrastar rola a página e não muda o rumo", async ({ page, is
     await page.waitForTimeout(16);
   }
   await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
   await page.waitForTimeout(500);
   expect(await boat(page)).toEqual(before);
   await page.touchscreen.tap(60, 200);
@@ -233,7 +224,7 @@ test.describe("revisão", () => {
   });
 
   test("fechar as instruções com Esc também entrega o leme", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/mapa");
     await expect(page.getByRole("dialog", { name: "Pegue o leme" })).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(map(page)).toBeFocused();

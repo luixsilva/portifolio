@@ -1,6 +1,6 @@
 import Image from "next/image";
 
-import { experience, journey, skills } from "@/data/portfolio";
+import { experience, journey } from "@/data/portfolio";
 
 export function ExperienceDetails() {
   return (
@@ -42,18 +42,5 @@ export function JourneyDetails() {
         className="w-full max-w-80 rounded-[28px]"
       />
     </article>
-  );
-}
-
-export function SkillsList() {
-  return (
-    <dl className="grid gap-x-16 gap-y-7 sm:grid-cols-2">
-      {skills.map(({ category, items }) => (
-        <div key={category}>
-          <dt className="land text-xl">{category}</dt>
-          <dd>{items.join(", ")}</dd>
-        </div>
-      ))}
-    </dl>
   );
 }

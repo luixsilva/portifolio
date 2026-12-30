@@ -1,0 +1,183 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  --line: #ffffff30;
+  --muted: #969696;
+}
+
+@theme inline {
+  --font-sans: var(--font-archivo), Arial, sans-serif;
+  --font-mono: var(--font-mono-code), monospace;
+  --color-line: var(--line);
+  --color-muted: var(--muted);
+  /* Contraste suficiente só em títulos grandes. */
+  --color-ghost: #6a6a6a;
+  --spacing-edge: clamp(20px, 6.5vw, 110px);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background: #000;
+    color: #fff;
+  }
+  body {
+    overflow-x: clip;
+    font-family: var(--font-archivo), Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    font-stretch: 68%;
+    font-weight: 800;
+    line-height: 0.98;
+    letter-spacing: -0.005em;
+    text-transform: uppercase;
+  }
+  button {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 4px;
+  }
+  ::selection {
+    background: #fff;
+    color: #000;
+  }
+}
+
+@layer components {
+  .code {
+    font-family: var(--font-mono-code), monospace;
+    font-size: 14px;
+    line-height: 1.65;
+  }
+  .box {
+    display: inline-flex;
+    min-height: 48px;
+    min-width: 46px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #ffffff70;
+    background: #000;
+    padding-inline: 14px;
+    font-family: var(--font-mono-code), monospace;
+    font-size: 15px;
+    font-weight: 500;
+  }
+  .box:hover {
+    border-color: #fff;
+  }
+  a.box:hover,
+  .box[aria-pressed="true"] {
+    background: #fff;
+    color: #000;
+  }
+  .quiet {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+  }
+  .quiet:hover {
+    text-decoration: underline;
+    text-underline-offset: 6px;
+  }
+  .rows li {
+    border-bottom: 1px solid var(--line);
+    padding-block: 13px;
+  }
+  .split {
+    display: grid;
+    gap: 40px clamp(40px, 8vw, 140px);
+  }
+
+  /* Lista de projetos: acende o nome apontado ou, na falta dele, o da rolagem. */
+  .index a h2 {
+    color: var(--color-ghost);
+    transition: color 0.2s;
+  }
+  .index a[data-active] h2,
+  .index a:focus-visible h2 {
+    color: #fff;
+  }
+
+  /* Digitação da segunda linha do título, uma vez, em passos secos. */
+  .typed {
+    position: relative;
+    display: block;
+    width: max-content;
+    color: var(--color-ghost);
+  }
+  .typed > span {
+    display: block;
+    animation: type 0.9s steps(10) 0.4s backwards;
+  }
+  .typed::after {
+    content: "";
+    position: absolute;
+    top: -0.02em;
+    left: calc(100% + 0.05em);
+    width: 3px;
+    height: 0.98em;
+    background: #fff;
+    animation:
+      caret 0.9s steps(10) 0.4s backwards,
+      blink 1.1s steps(1) 1.3s infinite;
+  }
+}
+
+/* No celular a forma fica atrás da lista: só a frase do projeto da vez aparece. */
+@media (max-width: 799px) {
+  .index a p {
+    transition: opacity 0.2s;
+  }
+  .index:has([data-active]) a:not([data-active]) p {
+    opacity: 0;
+  }
+}
+
+@media (min-width: 800px) {
+  .code {
+    font-size: 15px;
+  }
+  body {
+    font-size: 18px;
+  }
+  .split {
+    grid-template-columns: 1.2fr 1fr;
+  }
+}
+
+@keyframes type {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes caret {
+  from {
+    left: 0;
+  }
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .typed > span,
+  .typed::after {
+    animation: none;
+  }
+}

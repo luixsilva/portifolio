@@ -12,9 +12,9 @@ const archivo = Archivo({
 });
 
 export const metadata: Metadata = {
-  title: "Luiz Silva, desenvolvedor full stack",
+  title: "Mapa de Luiz Silva",
   description:
-    "Sistemas web e mobile, da conversa com o cliente até o ar. Explore os projetos em uma carta de navegação.",
+    "Explore os projetos de Luiz Silva em uma carta de navegação.",
 };
 
 export const viewport: Viewport = {

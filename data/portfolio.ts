@@ -121,13 +121,6 @@ export const journey = [
   { years: "2025 até hoje", title: "Análise e Desenvolvimento de Sistemas", place: "UniFacens" },
 ];
 
-export const skills = [
-  { category: "Frontend", items: ["React", "Next.js", "React Native", "Expo", "TypeScript", "Electron"] },
-  { category: "Backend", items: ["Node.js", "NestJS", "Python", "Django", "DRF", "REST APIs"] },
-  { category: "Banco de dados", items: ["PostgreSQL", "Prisma", "TypeORM"] },
-  { category: "Infra e ferramentas", items: ["Docker", "Git", "Cookies HttpOnly"] },
-];
-
 export const contacts = {
   email: "felipeluiz75@outlook.com",
   linkedin: "https://www.linkedin.com/in/luiz-felipe-silva-59999a271/",

@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Apagadas pelo Playwright enquanto os testes rodam.
+    "test-results/**",
+    "playwright-report/**",
   ]),
 ]);
 

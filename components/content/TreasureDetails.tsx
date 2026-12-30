@@ -1,6 +1,6 @@
 import { contacts } from "@/data/portfolio";
 
-/** Fim da Grand Line. Só existe no mapa: não traz informação que falte no currículo em texto. */
+/** Fim da Grand Line. Só existe no mapa: não traz informação que falte no site. */
 export default function TreasureDetails() {
   return (
     <article className="grid content-start gap-5">

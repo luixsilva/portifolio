@@ -2,29 +2,10 @@
 
 import { useContext, useState } from "react";
 
-import { type Water, WaterContext } from "@/components/voyage/WaterContext";
+import { WaterContext } from "@/components/voyage/WaterContext";
 import { contacts } from "@/data/portfolio";
 
-const ANSWERS: { label: string; subject: string; reply: string; water: Water }[] = [
-  {
-    label: "Tenho uma vaga",
-    subject: "Vaga para desenvolvedor",
-    reply: "Ótimo. Me conte sobre a vaga e o time.",
-    water: "ondas",
-  },
-  {
-    label: "Tenho uma ideia",
-    subject: "Quero tirar uma ideia do papel",
-    reply: "Boa. Me conte a ideia, mesmo que ainda esteja crua.",
-    water: "brilho",
-  },
-  {
-    label: "Vim olhar",
-    subject: "Vi seu portfólio",
-    reply: "Fique à vontade. Se quiser trocar uma ideia, é só escrever.",
-    water: "calma",
-  },
-];
+import { ANSWERS } from "./answers";
 
 export default function ContactDetails() {
   const stir = useContext(WaterContext);

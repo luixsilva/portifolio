@@ -32,13 +32,13 @@ function Preview({ project }: { project: Project }) {
   return null;
 }
 
-export function ProjectDetails({ project, featured = false }: { project: ProjectWithGithub; featured?: boolean }) {
+export function ProjectDetails({ project }: { project: ProjectWithGithub }) {
   const stars = project.github?.stars;
   return (
-    <article className={featured ? "grid gap-x-16 gap-y-8 md:grid-cols-2" : "grid content-start gap-4"}>
-      {!featured && project.id !== "escalados" && <Preview project={project} />}
+    <article className="grid content-start gap-4">
+      {project.id !== "escalados" && <Preview project={project} />}
       <div className="grid content-start gap-4">
-        <h3 className={featured ? "text-[clamp(36px,6vw,76px)]" : "text-[28px]"}>{project.title}</h3>
+        <h3 className="text-[28px]">{project.title}</h3>
         <p className="text-xl leading-snug">{project.tagline}</p>
         {project.problem && <p>{project.problem}</p>}
         <ul className="bullets">
@@ -56,7 +56,7 @@ export function ProjectDetails({ project, featured = false }: { project: Project
           </p>
         )}
       </div>
-      {(featured || project.id === "escalados") && <Preview project={project} />}
+      {project.id === "escalados" && <Preview project={project} />}
     </article>
   );
 }
