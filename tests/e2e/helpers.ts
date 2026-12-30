@@ -8,7 +8,7 @@ export const island = (page: Page, name: string) =>
 /** Abre o site já com as instruções dispensadas. */
 export async function openMap(page: Page) {
   await page.addInitScript(() => localStorage.setItem("carta:instrucoes", "vistas"));
-  await page.goto("/");
+  await page.goto("/mapa");
   await page.waitForSelector("[data-testid=mapa][data-boat]");
 }
 

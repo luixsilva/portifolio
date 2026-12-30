@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { type ReactNode, useRef } from "react";
 
 import ThemeToggle from "@/components/ThemeToggle";
@@ -63,9 +64,9 @@ export default function VoyageMap({ panels }: { panels: Record<IslandId, ReactNo
           {away && (
             <span className="land hidden rounded-[14px] bg-paper px-3 py-1 md:block">Luiz Silva</span>
           )}
-          <a href="#texto" className="pill mr-auto md:mr-0 md:ml-auto">
-            Currículo<span className="hidden md:inline">&nbsp;em texto</span>
-          </a>
+          <Link href="/" className="pill mr-auto md:mr-0 md:ml-auto">
+            Ver o site
+          </Link>
           <button type="button" className="pill" onClick={() => intro.current?.showModal()}>
             Como navegar
           </button>

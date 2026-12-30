@@ -1,4 +1,4 @@
-import { GOAL, type Vec, WORLD, clamp, distance, islands } from "./world";
+import { GOAL, RED_LINE, SHORE, type Vec, WORLD, clamp, distance, islands } from "./world";
 
 export type Boat = { pos: Vec; vel: Vec; heading: number };
 export type Ball = { pos: Vec; vel: Vec };
@@ -11,19 +11,30 @@ const THRUST = 620;
 const TURN_RATE = 2.7;
 const FORWARD_DRAG = 1.9;
 const SIDE_DRAG = 3.1; // baixo o bastante para derrapar
-const SHORE = 22;
 const CONTACT = 46; // proa do barco mais parte da bola
 
 export const angleDifference = (a: number, b: number) =>
   Math.atan2(Math.sin(a - b), Math.cos(a - b));
 
-/** Próximo ponto da rota: o destino, ou um desvio se houver ilha no caminho. */
-export function nextWaypoint(pos: Vec, target: Vec): { point: Vec; detour: boolean } {
+/** Para onde rumar agora: o destino, ou a passagem se ele estiver do outro lado da Red Line. */
+function throughRedLine(pos: Vec, target: Vec): Vec {
+  const { x, halfWidth, gate } = RED_LINE;
+  const from = Math.sign(pos.x - x);
+  const to = Math.sign(target.x - x);
+  const inside = Math.abs(pos.x - x) < halfWidth + SHORE;
+  if (from === to && !inside) return target;
+  const aligned = inside || Math.abs(pos.y - gate.y) < 26;
+  return { x: x + (aligned ? to : from) * (halfWidth + 60), y: gate.y };
+}
+
+/** Próximo ponto da rota: o destino, a passagem da Red Line ou um desvio de ilha. */
+export function nextWaypoint(pos: Vec, destination: Vec): { point: Vec; detour: boolean } {
+  const target = throughRedLine(pos, destination);
   const dx = target.x - pos.x;
   const dy = target.y - pos.y;
   const length = Math.hypot(dx, dy) || 1;
   let nearest = 1;
-  let result = { point: target, detour: false };
+  let result = { point: target, detour: target !== destination };
   for (const island of islands) {
     const along =
       ((island.pos.x - pos.x) * dx + (island.pos.y - pos.y) * dy) / (length * length);
@@ -94,7 +105,25 @@ export function stepBoat(boat: Boat, input: Input, dt: number, timeScale = 1): B
       vel.y -= inward * out.y;
     }
   }
+  keepOffRedLine(pos, vel);
   return { pos, vel, heading };
+}
+
+/** Empurra para a água mais próxima quem encostou na Red Line fora da passagem. */
+function keepOffRedLine(pos: Vec, vel: Vec) {
+  const { x, halfWidth, gate } = RED_LINE;
+  const dx = pos.x - x;
+  const dy = pos.y - gate.y;
+  const intoCoast = halfWidth + SHORE - Math.abs(dx);
+  const intoBank = Math.abs(dy) - (gate.half - SHORE);
+  if (intoCoast <= 0 || intoBank <= 0) return;
+  if (intoBank < intoCoast) {
+    pos.y -= Math.sign(dy) * intoBank;
+    if (vel.y * dy > 0) vel.y = 0;
+  } else {
+    pos.x += (dx < 0 ? -1 : 1) * intoCoast;
+    if (vel.x * dx < 0) vel.x = 0;
+  }
 }
 
 export function stepBall(ball: Ball, boat: Boat, dt: number): Ball {
@@ -117,6 +146,8 @@ export function stepBall(ball: Ball, boat: Boat, dt: number): Ball {
     pos.x > WORLD.width - 20 ||
     pos.y < 20 ||
     pos.y > WORLD.height - 20 ||
+    (Math.abs(pos.x - RED_LINE.x) < RED_LINE.halfWidth + 13 &&
+      Math.abs(pos.y - RED_LINE.gate.y) > RED_LINE.gate.half - 13) ||
     islands.some(
       ({ id, pos: center, radius }) => id !== "society" && distance(pos, center) < radius,
     );

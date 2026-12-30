@@ -5,6 +5,7 @@ import { type RefObject, useCallback, useEffect, useRef, useState } from "react"
 import type { IslandId } from "@/data/portfolio";
 import { BALL_START, type Ball, type Boat, stepBall, stepBoat } from "@/lib/voyage/physics";
 import {
+  RED_LINE,
   START,
   type Vec,
   cameraFor,
@@ -161,6 +162,7 @@ export function useVoyage(elements: Elements) {
     let started: number | null = null;
     let reported = 0;
     let scoredAt = 0;
+    let unveiled: number | null = null;
 
     const resize = () => {
       view.width = element.clientWidth;
@@ -252,8 +254,22 @@ export function useVoyage(elements: Elements) {
       const year = yearAt(w.boat.pos, currentYear);
       const far = distance(w.boat.pos, START) > 70;
       const heading = title.current;
+      const quiet =
+        far || !heading
+          ? null
+          : {
+              width: heading.offsetLeft + heading.offsetWidth + 16,
+              height: heading.offsetTop + heading.offsetHeight + 16,
+            };
+      const redLineEdge = (RED_LINE.x - RED_LINE.halfWidth - 12 - camera.x) * scale;
+      const shown = quiet && redLineEdge < quiet.width ? 0 : 1;
+      unveiled = unveiled === null || reduced.matches ? shown : clamp(shown, unveiled - 0.06, unveiled + 0.06);
       drawSea(ctx, {
-        view, scale, camera, year, now, palette,
+        view, scale, camera, year, now, palette, quiet,
+        veil:
+          unveiled < 1 && heading
+            ? { bottom: heading.offsetTop + heading.offsetHeight + 16, opacity: unveiled }
+            : null,
         boat: w.boat,
         boatScale: view.width < SMALL ? 1.45 : 1.2,
         ball: w.ball,
@@ -262,13 +278,6 @@ export function useVoyage(elements: Elements) {
         visited: w.visited,
         reveal: w.reveal,
         water: w.water,
-        quiet:
-          far || !heading
-            ? null
-            : {
-                width: heading.offsetLeft + heading.offsetWidth + 16,
-                height: heading.offsetTop + heading.offsetHeight + 16,
-              },
         intro: reduced.matches ? 1 : clamp((now - (started ??= now)) / 1300, 0, 1),
         still: reduced.matches,
       });

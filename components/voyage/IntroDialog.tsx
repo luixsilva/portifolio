@@ -1,6 +1,7 @@
 "use client";
 
-import { type RefObject, useEffect, useRef } from "react";
+import Link from "next/link";
+import { type RefObject, useEffect } from "react";
 
 const SEEN = "carta:instrucoes";
 
@@ -53,13 +54,11 @@ export default function IntroDialog({ dialog, onStart }: Props) {
     if (!alreadySeen() && !dialog.current?.open) dialog.current?.showModal();
   }, [dialog]);
 
-  const reading = useRef(false);
   const start = () => dialog.current?.close();
-  // Fechar por qualquer caminho entrega o leme, menos para quem foi ler o texto.
+  // Fechar por qualquer caminho entrega o leme.
   const closed = () => {
     remember();
-    if (!reading.current) onStart();
-    reading.current = false;
+    onStart();
   };
 
   return (
@@ -74,7 +73,7 @@ export default function IntroDialog({ dialog, onStart }: Props) {
         <h2 id="instrucoes" className="mb-2 text-[clamp(28px,5vw,42px)]">
           Pegue o leme
         </h2>
-        <p>Este portfólio é um mapa. Cada ilha guarda um projeto ou uma parte da minha história.</p>
+        <p>Este é o meu portfólio em forma de mapa. Cada ilha guarda um projeto ou uma parte da minha história, e no fim da Grand Line há um tesouro.</p>
         <ul className="my-6 grid gap-[18px]">
           <Step
             title="Escolha um destino"
@@ -128,16 +127,13 @@ export default function IntroDialog({ dialog, onStart }: Props) {
           >
             Zarpar
           </button>
-          <a
-            href="#texto"
-            onClick={() => {
-              reading.current = true;
-              dialog.current?.close();
-            }}
+          <Link
+            href="/"
+            onClick={remember}
             className="link inline-flex min-h-11 items-center font-semibold"
           >
-            Prefiro o currículo em texto
-          </a>
+            Prefiro ver o site
+          </Link>
         </div>
       </div>
     </dialog>

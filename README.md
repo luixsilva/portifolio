@@ -1,8 +1,12 @@
 # Portfólio de Luiz Silva
 
-Um portfólio em forma de carta de navegação: o visitante pilota um barco até ilhas com projetos, experiência, trajetória e contato. Todo o conteúdo também está em texto logo abaixo do mapa.
+Um portfólio em preto e branco com uma malha de pontos que muda de forma a cada projeto.
 
-Feito com Next.js 16, React 19, TypeScript, Tailwind CSS 4 e Canvas 2D.
+- `/`: apresentação, lista de projetos e contato
+- `/projetos`: os projetos em detalhe
+- `/mapa`: a carta de navegação, em que o visitante pilota um barco até as ilhas
+
+Feito com Next.js 16, React 19, TypeScript, Tailwind CSS 4, WebGL (pontos) e Canvas 2D (mapa), sem bibliotecas de animação.
 
 ## Rodar
 
@@ -17,10 +21,12 @@ npm run dev
 
 | Caminho | O que tem |
 | --- | --- |
-| `data/portfolio.ts` | Todo o conteúdo: projetos, experiência, trajetória, tecnologias e contatos |
-| `lib/voyage/` | Posição das ilhas e física do barco e da bola |
+| `data/portfolio.ts` | Todo o conteúdo: projetos, experiência, trajetória e contatos |
+| `lib/points/` | Formas dos pontos, shaders e desenho em WebGL |
+| `components/site/` | Partes da apresentação e dos projetos |
+| `lib/voyage/` | Ilhas, Red Line, Grand Line e física do barco e da bola |
 | `components/voyage/` | Mapa, desenho no canvas, painel, bússola e instruções |
-| `components/content/` | Conteúdo mostrado nas ilhas e na página |
+| `components/content/` | Conteúdo mostrado nas ilhas |
 
 ## Testes
 

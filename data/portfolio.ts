@@ -5,7 +5,8 @@ export type IslandId =
   | "estudos"
   | "experiencia"
   | "trajetoria"
-  | "contato";
+  | "contato"
+  | "tesouro";
 
 export type Project = {
   id: string;
@@ -118,13 +119,6 @@ export const journey = [
   { years: "2018 a 2020", title: "Técnico em Mecatrônica", place: "Etec Rubens de Faria e Souza" },
   { years: "2024 a 2025", title: "Desenvolvedor Full Stack", place: "Flai Informática e Administração" },
   { years: "2025 até hoje", title: "Análise e Desenvolvimento de Sistemas", place: "UniFacens" },
-];
-
-export const skills = [
-  { category: "Frontend", items: ["React", "Next.js", "React Native", "Expo", "TypeScript", "Electron"] },
-  { category: "Backend", items: ["Node.js", "NestJS", "Python", "Django", "DRF", "REST APIs"] },
-  { category: "Banco de dados", items: ["PostgreSQL", "Prisma", "TypeORM"] },
-  { category: "Infra e ferramentas", items: ["Docker", "Git", "Cookies HttpOnly"] },
 ];
 
 export const contacts = {

@@ -4,7 +4,8 @@ import { useState } from "react";
 
 import { transposeChord } from "@/lib/chords";
 
-const SONG = [
+/** Música original e fictícia: pares de acorde e trecho da letra. */
+export const SONG = [
   [["G", "Quando a noite "], ["D", "vem"]],
   [["Em", "tua luz me "], ["C", "guia"]],
   [["G", "sigo o teu "], ["D", "caminho"]],

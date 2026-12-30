@@ -1,7 +1,9 @@
 import type { IslandId } from "@/data/portfolio";
 import type { Ball, Boat } from "@/lib/voyage/physics";
 import { nextWaypoint } from "@/lib/voyage/physics";
-import { GOAL, type Island, type Size, type Vec, WORLD, distance, islands } from "@/lib/voyage/world";
+import {
+  GOAL, GRAND_LINE, type Island, RED_LINE, type Size, type Vec, WORLD, distance, islands,
+} from "@/lib/voyage/world";
 
 import type { Water } from "./WaterContext";
 
@@ -37,6 +39,8 @@ export type Scene = {
   water: { kind: Water; since: number } | null;
   /** Área do título, em pixels da tela, onde não entram números de profundidade. */
   quiet: Size | null;
+  /** Em telas estreitas o título fica sobre a Red Line: acima de `bottom` ela só aparece quando o barco parte. */
+  veil: { bottom: number; opacity: number } | null;
   intro: number;
   now: number;
   still: boolean;
@@ -53,6 +57,7 @@ const LAND: Record<IslandId, { ground: string; mark: string }> = {
   experiencia: { ground: "#f2703a", mark: INK },
   trajetoria: { ground: "#0b1b3a", mark: "#ffe7a3" },
   contato: { ground: "#e63950", mark: "#fff" },
+  tesouro: { ground: "#3fa66b", mark: INK },
 };
 
 const COASTS = new Map(
@@ -71,10 +76,37 @@ const COASTS = new Map(
 );
 
 const ROSES = [
-  { x: 985, y: 1095, radius: 105 },
+  { x: 805, y: 1140, radius: 105 },
   { x: 1640, y: 130, radius: 70 },
 ];
-const GUIDING_STAR = { x: 1010, y: 545 };
+const GUIDING_STAR = { x: 880, y: 585 };
+
+/** Nomes de mar: itálicos, como os números de profundidade. */
+const SEA_NAMES = [
+  { text: "Grand Line", x: 540, y: 770, size: 46 },
+  { text: "Grand Line", x: 1690, y: 742, size: 46 },
+  { text: "Calm Belt", x: 640, y: 635, size: 24 },
+  { text: "Calm Belt", x: 700, y: 907, size: 24 },
+  { text: "Calm Belt", x: 1690, y: 632, size: 24 },
+  { text: "Calm Belt", x: 1700, y: 907, size: 24 },
+];
+const nearSeaName = ({ x, y }: Vec) =>
+  SEA_NAMES.some((name) => Math.abs(x - name.x) < name.size * 3.4 && Math.abs(y - name.y) < name.size);
+
+/** As duas metades da Red Line, com a costa recortada; a passagem fica entre elas. */
+const RED_LINE_HALVES = [
+  { from: -120, to: RED_LINE.gate.y - RED_LINE.gate.half },
+  { from: RED_LINE.gate.y + RED_LINE.gate.half, to: WORLD.height + 120 },
+].map(({ from, to }) => {
+  const steps = 24;
+  const coastline = (side: number) =>
+    Array.from({ length: steps + 1 }, (_, n) => {
+      const y = from + ((to - from) * n) / steps;
+      const ragged = 5 * Math.sin(y / 23 + side) + 4 * Math.sin(y / 9 + side * 2);
+      return { x: RED_LINE.x + side * (RED_LINE.halfWidth - 6 + ragged), y };
+    });
+  return [...coastline(-1), ...coastline(1).reverse()];
+});
 
 const SOUNDINGS = Array.from({ length: 150 }, (_, n) => ({
   x: (n * 397 + 120) % WORLD.width,
@@ -84,7 +116,10 @@ const SOUNDINGS = Array.from({ length: 150 }, (_, n) => ({
   (point) =>
     islands.every(({ pos, radius }) => distance(point, pos) > radius * 1.6) &&
     ROSES.every((rose) => distance(point, rose) > rose.radius + 20) &&
-    distance(point, GUIDING_STAR) > 95,
+    distance(point, GUIDING_STAR) > 95 &&
+    !nearSeaName(point) &&
+    Math.abs(point.x - RED_LINE.x) > RED_LINE.halfWidth + 25 &&
+    Math.abs(Math.abs(point.y - GRAND_LINE.y) - GRAND_LINE.half) > 14,
 );
 
 function coast(ctx: Ctx, { id, pos, radius }: Island, factor: number) {
@@ -154,6 +189,53 @@ const ART: Record<IslandId, (ctx: Ctx, time: number, still: boolean) => void> = 
       ctx.stroke();
     });
   },
+  tesouro(ctx) {
+    // O X, o baú aberto e o chapéu de palha.
+    ctx.lineCap = ctx.lineJoin = "round";
+    ctx.strokeStyle = "#d4264a";
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    ctx.moveTo(-40, 14);
+    ctx.lineTo(-24, 30);
+    ctx.moveTo(-24, 14);
+    ctx.lineTo(-40, 30);
+    ctx.stroke();
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 3;
+    const box = (color: string, x: number, y: number, width: number, height: number, radius: number | number[] = 0) => {
+      ctx.beginPath();
+      ctx.roundRect(x, y, width, height, radius);
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.stroke();
+    };
+    box("#8a4b2a", -16, -20, 56, 22, [10, 10, 0, 0]);
+    ctx.fillStyle = "#ffcf3f";
+    ctx.beginPath();
+    for (const [x, y, radius] of [[-4, 2, 9], [12, -3, 11], [28, 2, 9]]) {
+      ctx.moveTo(x + radius, y);
+      ctx.arc(x, y, radius, 0, FULL);
+    }
+    ctx.fill();
+    box("#a8602f", -16, 4, 56, 26);
+    box("#ffcf3f", 7, 4, 10, 12);
+    ctx.fillStyle = "#f4c95d";
+    ctx.beginPath();
+    ctx.ellipse(-14, -24, 25, 7, -0.2, 0, FULL);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(-15, -27, 14, 14, -0.2, Math.PI, FULL);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.strokeStyle = "#d4264a";
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(-26, -27);
+    ctx.lineTo(-3, -31);
+    ctx.stroke();
+  },
   contato(ctx, time, still) {
     const beam = still ? -0.5 : time / 2600;
     ctx.beginPath();
@@ -174,7 +256,119 @@ const ART: Record<IslandId, (ctx: Ctx, time: number, still: boolean) => void> = 
   },
 };
 
-function drawChart(ctx: Ctx, { palette, intro, quiet, camera, scale }: Scene) {
+const underTitle = ({ quiet, camera, scale }: Scene, { x, y }: Vec) =>
+  quiet !== null && (x - camera.x) * scale < quiet.width && (y - camera.y) * scale < quiet.height;
+
+/** Faixa da Grand Line, com os Calm Belts nas margens. */
+function drawGrandLine(ctx: Ctx, { palette, intro }: Scene) {
+  const { y, half } = GRAND_LINE;
+  const reach = WORLD.width * (1 - (1 - intro) ** 3);
+  ctx.save();
+  ctx.fillStyle = palette.contour;
+  ctx.globalAlpha = 0.2;
+  ctx.fillRect(0, y - half, reach, half * 2);
+  ctx.globalAlpha = 0.75;
+  ctx.strokeStyle = palette.chalk;
+  ctx.lineWidth = 2.5;
+  ctx.setLineDash([22, 12]);
+  ctx.beginPath();
+  for (const side of [-1, 1]) {
+    ctx.moveTo(0, y + side * half);
+    ctx.lineTo(reach, y + side * half);
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawSeaNames(ctx: Ctx, scene: Scene) {
+  ctx.fillStyle = scene.palette.ink;
+  for (const { text, x, y, size } of SEA_NAMES) {
+    if (underTitle(scene, { x: x - size * 2.6, y: y - size })) continue;
+    ctx.font = `italic 500 ${size}px ${scene.palette.font}`;
+    ctx.fillText(text, x, y);
+  }
+}
+
+function paintRedLine(ctx: Ctx, { palette, veil }: Scene) {
+  ctx.lineJoin = "round";
+  for (const half of RED_LINE_HALVES) {
+    ctx.beginPath();
+    for (const { x, y } of half) ctx.lineTo(x, y);
+    ctx.closePath();
+    ctx.strokeStyle = palette.sand;
+    ctx.lineWidth = 12;
+    ctx.stroke();
+    ctx.fillStyle = "#a63a28";
+    ctx.fill();
+  }
+  // Os picos crescem em direção à passagem.
+  const { gate } = RED_LINE;
+  for (const side of [-1, 1])
+    for (const [offset, height] of [[18, 48], [70, 38]]) {
+      const base = gate.y + side * (gate.half + offset) + (side > 0 ? 42 : 6);
+      for (const [x, tall] of [[-16, 0.8], [14, 1]]) {
+        const peak = base - height * tall;
+        ctx.beginPath();
+        ctx.moveTo(RED_LINE.x + x - 19, base);
+        ctx.lineTo(RED_LINE.x + x, peak);
+        ctx.lineTo(RED_LINE.x + x + 19, base);
+        ctx.closePath();
+        ctx.fillStyle = "#6f2115";
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(RED_LINE.x + x - 6, peak + 13);
+        ctx.lineTo(RED_LINE.x + x, peak);
+        ctx.lineTo(RED_LINE.x + x + 6, peak + 13);
+        ctx.closePath();
+        ctx.fillStyle = "#fff";
+        ctx.fill();
+      }
+    }
+  ctx.fillStyle = "#fff";
+  for (const [text, y, size] of [
+    ["Red Line", 180, 34],
+    ["Reverse Mountain", 500, 24],
+    ["Red Line", 1130, 34],
+  ] as const) {
+    if (veil && text === "Reverse Mountain") continue; // o nome sairia cortado
+    ctx.save();
+    ctx.translate(RED_LINE.x, y);
+    ctx.rotate(-Math.PI / 2);
+    ctx.font = `800 ${size}px ${palette.font}`;
+    ctx.fillText(text, 0, 0);
+    ctx.restore();
+  }
+}
+
+function drawRedLine(ctx: Ctx, scene: Scene) {
+  const { camera, scale, view, veil } = scene;
+  const top = camera.y;
+  const bottom = camera.y + view.height / scale;
+  const slices = [[top, bottom, 1]];
+  if (veil) {
+    // Sob o título ela some; logo abaixo, surge aos poucos, como névoa.
+    const steps = 12;
+    const mist = 6 / scale;
+    const split = top + veil.bottom / scale;
+    slices[0][0] = split + steps * mist;
+    slices.push([top, split, veil.opacity]);
+    for (let n = 0; n < steps; n++)
+      slices.push([split + n * mist, split + (n + 1) * mist, Math.max(veil.opacity, (n + 1) / (steps + 1))]);
+  }
+  for (const [from, to, alpha] of slices) {
+    if (alpha === 0) continue;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.beginPath();
+    ctx.rect(camera.x, from, view.width / scale, to - from);
+    ctx.clip();
+    paintRedLine(ctx, scene);
+    ctx.restore();
+  }
+}
+
+function drawChart(ctx: Ctx, scene: Scene) {
+  const { palette, intro } = scene;
   const drawn = 1 - (1 - intro) ** 3;
   ctx.strokeStyle = palette.contour;
   ctx.lineWidth = 1;
@@ -197,6 +391,8 @@ function drawChart(ctx: Ctx, { palette, intro, quiet, camera, scale }: Scene) {
   ctx.strokeRect(0, 0, WORLD.width, WORLD.height);
   ctx.setLineDash([]);
 
+  drawGrandLine(ctx, scene);
+
   ctx.strokeStyle = palette.contour;
   ctx.lineWidth = 0.8;
   for (const [reach, fill] of [[0.85, palette["shoal-2"]], [0.42, palette.shoal]] as const)
@@ -209,11 +405,8 @@ function drawChart(ctx: Ctx, { palette, intro, quiet, camera, scale }: Scene) {
 
   ctx.fillStyle = palette.contour;
   ctx.font = `italic 400 15px ${palette.font}`;
-  for (const { x, y, depth } of SOUNDINGS) {
-    const underTitle =
-      quiet && (x - camera.x) * scale < quiet.width && (y - camera.y) * scale < quiet.height;
-    if (!underTitle) ctx.fillText(String(depth), x, y);
-  }
+  for (const point of SOUNDINGS)
+    if (!underTitle(scene, point)) ctx.fillText(String(point.depth), point.x, point.y);
 }
 
 function drawRose(ctx: Ctx, { x, y, radius }: (typeof ROSES)[number], color: string) {
@@ -382,14 +575,17 @@ function drawTrail(ctx: Ctx, trail: TrailPoint[]) {
 
 function drawRoute(ctx: Ctx, { target, boat, palette }: Scene) {
   if (!target) return;
-  const { point } = nextWaypoint(boat.pos, target);
   ctx.strokeStyle = palette.chalk;
   ctx.lineWidth = 4;
   ctx.setLineDash([12, 9]);
   ctx.beginPath();
   ctx.moveTo(boat.pos.x, boat.pos.y);
-  ctx.lineTo(point.x, point.y);
-  ctx.lineTo(target.x, target.y);
+  // Um trecho por desvio: ilhas no caminho e a passagem da Red Line.
+  let from = boat.pos;
+  for (let leg = 0; leg < 8 && from !== target; leg++) {
+    from = nextWaypoint(from, target).point;
+    ctx.lineTo(from.x, from.y);
+  }
   ctx.stroke();
   ctx.setLineDash([]);
   ctx.beginPath();
@@ -452,6 +648,8 @@ export function drawSea(ctx: Ctx, scene: Scene) {
   ctx.textBaseline = "middle";
 
   drawChart(ctx, scene);
+  drawSeaNames(ctx, scene);
+  drawRedLine(ctx, scene);
   for (const rose of ROSES) drawRose(ctx, rose, palette.chalk);
   drawStar(ctx, palette.chalk);
   for (const island of islands) drawIsland(ctx, island, scene);
